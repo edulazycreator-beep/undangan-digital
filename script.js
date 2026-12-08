@@ -123,4 +123,85 @@ document.addEventListener('click', async function (e) {
   }, 2200);
 });
 
+/* ---------- 6. RSVP + buku ucapan ---------- */
+(function rsvp() {
+  const form = $('#rsvpForm');
+  if (!form) return;
+  const list = $('#wishList');
+  const count = $('#wishCount');
+  const status = $('#formStatus');
+  const statusText = $('#formStatusText');
+
+  const load = function () {
+    try { return JSON.parse(localStorage.getItem(CONFIG.storageKey)) || []; }
+    catch (err) { return []; }
+  };
+  const save = function (arr) {
+    try { localStorage.setItem(CONFIG.storageKey, JSON.stringify(arr.slice(0, 60))); } catch (err) {}
+  };
+  const esc = function (str) {
+    return String(str).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  };
+
+  const render = function () {
+    const data = load();
+    if (count) count.textContent = data.length + ' ucapan';
+    if (!data.length) {
+      list.innerHTML = '<p class="wishes__empty">Belum ada ucapan. Jadilah yang pertama memberi doa.</p>';
+      return;
+    }
+    list.innerHTML = data.map(function (w) {
+      const badge = w.hadir === 'Tidak hadir' ? ' wish__badge--no' : '';
+      return '<article class="wish">' +
+        '<div class="wish__top"><span class="wish__name">' + esc(w.nama) + '</span>' +
+        '<span class="wish__badge' + badge + '">' + esc(w.hadir) + '</span></div>' +
+        (w.pesan ? '<p>' + esc(w.pesan) + '</p>' : '') +
+        '</article>';
+    }).join('');
+  };
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    const namaEl = $('#nama');
+    const nama = namaEl.value.trim();
+    if (nama.length < 2) {
+      namaEl.focus();
+      status.classList.add('show');
+      statusText.textContent = 'Mohon isi nama Anda dulu, minimal 2 huruf.';
+      return;
+    }
+    const checked = form.querySelector('input[name="kehadiran"]:checked');
+    const hadir = checked ? checked.value : 'Hadir';
+    const jumlah = $('#jumlah').value;
+    const pesan = $('#pesan').value.trim();
+
+    const arr = load();
+    arr.unshift({ nama: nama, hadir: hadir, jumlah: jumlah, pesan: pesan, waktu: Date.now() });
+    save(arr);
+    render();
+
+    const teks = [
+      'Assalamualaikum, saya ingin konfirmasi kehadiran.',
+      '',
+      'Nama: ' + nama,
+      'Kehadiran: ' + hadir,
+      'Jumlah tamu: ' + jumlah,
+      pesan ? 'Ucapan: ' + pesan : '',
+      '',
+      '(Dikirim dari undangan Ariana & Raka)'
+    ].filter(Boolean).join('\n');
+
+    window.open('https://wa.me/' + CONFIG.waNumber + '?text=' + encodeURIComponent(teks), '_blank', 'noopener');
+
+    status.classList.add('show');
+    statusText.textContent = 'Terima kasih, ' + nama.split(' ')[0] +
+      '! Konfirmasi sudah disiapkan di WhatsApp — tinggal tekan kirim. Ucapan Anda tampil di buku tamu.';
+    form.reset();
+  });
+
+  render();
+})();
+
 /* ---------- LANJUTAN ---------- */
