@@ -71,4 +71,56 @@ const $$ = (s, el = document) => [...el.querySelectorAll(s)];
   const timer = setInterval(tick, 1000);
 })();
 
+/* ---------- 4. Unduh file kalender (.ics) ---------- */
+(function calendarFile() {
+  const link = $('#btnCalendar');
+  if (!link) return;
+  const fmt = (dt) => dt.toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
+  const start = new Date(CONFIG.weddingISO);
+  const end = new Date(start.getTime() + 7 * 3600000);
+  const ics = [
+    'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//ArianaRaka//Undangan//ID',
+    'BEGIN:VEVENT', 'UID:' + start.getTime() + '@undangan-ari-raka',
+    'DTSTAMP:' + fmt(new Date()), 'DTSTART:' + fmt(start), 'DTEND:' + fmt(end),
+    'SUMMARY:' + CONFIG.eventTitle, 'LOCATION:' + CONFIG.eventPlace,
+    'DESCRIPTION:Akad Nikah 08.00-10.00 WIB, Resepsi 11.00-15.00 WIB',
+    'END:VEVENT', 'END:VCALENDAR'
+  ].join('\r\n');
+  link.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar;charset=utf-8' }));
+})();
+
+/* ---------- 5. Toast + tombol salin ---------- */
+function toast(msg) {
+  const t = $('#toast');
+  if (!t) return;
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(t._timer);
+  t._timer = setTimeout(function () { t.classList.remove('show'); }, 2200);
+}
+
+document.addEventListener('click', async function (e) {
+  const btn = e.target.closest('.copy');
+  if (!btn) return;
+  const text = btn.dataset.copy || '';
+  try {
+    await navigator.clipboard.writeText(text);
+  } catch (err) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    ta.remove();
+  }
+  btn.classList.add('done');
+  const label = btn.textContent.trim();
+  btn.innerHTML = '<svg aria-hidden="true"><use href="#i-check"></use></svg> Tersalin';
+  toast('Berhasil disalin');
+  setTimeout(function () {
+    btn.classList.remove('done');
+    btn.innerHTML = '<svg aria-hidden="true"><use href="#i-copy"></use></svg> ' + label;
+  }, 2200);
+});
+
 /* ---------- LANJUTAN ---------- */
