@@ -202,6 +202,73 @@
     </div>
   </section>
 
+  <section class="section" id="rsvp">
+    <div class="wrap stack">
+      <p class="eyebrow reveal">Konfirmasi Kehadiran</p>
+      <h2 class="section-title reveal">RSVP &amp; <em>Ucapan</em></h2>
+      <div class="rule reveal" aria-hidden="true"><i></i></div>
+      <p class="lead reveal">Mohon konfirmasi kehadiran Anda sebelum 10 Maret 2027 agar kami dapat menyiapkan tempat terbaik.</p>
+
+      <form class="card-paper reveal" id="rsvpForm" novalidate>
+        <div class="field">
+          <label for="nama">Nama Anda</label>
+          <input id="nama" name="nama" type="text" placeholder="Contoh: Keluarga Bapak Hartono" required autocomplete="name">
+        </div>
+
+        <div class="field">
+          <label id="hadirLabel">Kehadiran</label>
+          <div class="segmented" role="radiogroup" aria-labelledby="hadirLabel">
+            <span>
+              <input type="radio" id="hadir1" name="kehadiran" value="Hadir" checked>
+              <label for="hadir1">Hadir</label>
+            </span>
+            <span>
+              <input type="radio" id="hadir2" name="kehadiran" value="Tidak hadir">
+              <label for="hadir2">Tidak hadir</label>
+            </span>
+            <span>
+              <input type="radio" id="hadir3" name="kehadiran" value="Masih ragu">
+              <label for="hadir3">Masih ragu</label>
+            </span>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="jumlah">Jumlah Tamu</label>
+          <select id="jumlah" name="jumlah">
+            <option value="1 orang">1 orang</option>
+            <option value="2 orang">2 orang</option>
+            <option value="3 orang">3 orang</option>
+            <option value="4 orang">4 orang</option>
+            <option value="Lebih dari 4 orang">Lebih dari 4 orang</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="pesan">Ucapan &amp; Doa</label>
+          <textarea id="pesan" name="pesan" placeholder="Tuliskan doa dan harapan Anda untuk kami..."></textarea>
+        </div>
+
+        <button class="btn btn--primary" type="submit" style="width:100%">
+          <svg aria-hidden="true"><use href="#i-msg"/></svg> Kirim Konfirmasi
+        </button>
+        <p class="form-note">Konfirmasi dikirim lewat WhatsApp ke keluarga mempelai, jadi pastikan nomor WhatsApp aktif. Ucapan Anda juga tampil di buku tamu di bawah.</p>
+        <div class="form-status" id="formStatus" role="status" aria-live="polite">
+          <svg aria-hidden="true"><use href="#i-check"/></svg>
+          <span id="formStatusText"></span>
+        </div>
+      </form>
+
+      <div class="wishes reveal">
+        <div class="wishes__head">
+          <h3>Buku Tamu</h3>
+          <span id="wishCount">0 ucapan</span>
+        </div>
+        <div id="wishList" aria-live="polite"></div>
+      </div>
+    </div>
+  </section>
+
 <!--SISA-->
 </main>
 </body>
