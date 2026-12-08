@@ -204,4 +204,37 @@ document.addEventListener('click', async function (e) {
   render();
 })();
 
-/* ---------- LANJUTAN ---------- */
+/* ---------- 7. Animasi muncul saat digulir ---------- */
+(function reveals() {
+  const items = $$('.reveal');
+  if (!items.length) return;
+  if (!('IntersectionObserver' in window)) {
+    items.forEach(function (el) { el.classList.add('in'); });
+    return;
+  }
+  const io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (entry) {
+      if (!entry.isIntersecting) return;
+      entry.target.classList.add('in');
+      io.unobserve(entry.target);
+    });
+  }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
+  items.forEach(function (el) { io.observe(el); });
+})();
+
+/* ---------- 8. Status navigasi aktif ---------- */
+(function activeNav() {
+  const links = $$('.nav a');
+  const sections = links.map(function (a) {
+    return document.querySelector(a.getAttribute('href'));
+  }).filter(Boolean);
+  if (!sections.length || !('IntersectionObserver' in window)) return;
+  const io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (entry) {
+      if (!entry.isIntersecting) return;
+      const id = '#' + entry.target.id;
+      links.forEach(function (a) { a.classList.toggle('is-active', a.getAttribute('href') === id); });
+    });
+  }, { rootMargin: '-45% 0px -50% 0px' });
+  sections.forEach(function (s) { io.observe(s); });
+})();
